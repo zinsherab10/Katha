@@ -1,0 +1,28 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: unzip -q -o katha-android-app.zip -d src
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Build APK
+        working-directory: src/katha
+        run: chmod +x gradlew && ./gradlew --no-daemon assembleRelease
+      - name: Publish download link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp src/katha/app/build/outputs/apk/release/app-release.apk katha.apk
+          gh release delete latest -y --cleanup-tag || true
+          gh release create latest katha.apk --title "Katha APK" --notes "Tap katha.apk to download"
