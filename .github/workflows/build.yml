@@ -9,8 +9,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip project
-        run: unzip -q -o katha-android-app.zip -d src
+        with:
+          fetch-depth: 0
+      - name: Unzip newest project zip
+        run: |
+          Z=$(git log --diff-filter=AM --name-only --pretty=format: -- '*.zip' | grep -v '^$' | while IFS= read -r f; do [ -f "$f" ] && echo "$f" && break; done)
+          echo "Building from: $Z"
+          unzip -q -o "$Z" -d src
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
